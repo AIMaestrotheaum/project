@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmConnect - Smart Agritech Marketplace</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">🌾</span>
+                FarmConnect
+            </a>
+            <ul class="nav-links">
+                <li><a href="/scan">Scanner</a></li>
+                <li><a href="/market">Market</a></li>
+                <li><a href="/doctor">Crop Doctor</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Welcome to FarmConnect</h1>
+            <p>Connecting Farmers and Buyers through Smart Technology</p>
+            <p style="font-size: 1.1rem; opacity: 0.9;">AI-Powered Quality Grading | Forward Auctions | Crop Health AI | Logistics & Finance</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="role-cards">
+            <div class="role-card">
+                <div class="role-icon">👨‍🌾</div>
+                <h2>I'm a Farmer</h2>
+                <p>Access AI-powered tools to grade your produce, get crop health advice, manage logistics, and sell directly to buyers at better prices.</p>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <a href="/scan" class="btn btn-primary btn-large">Quality Scanner</a>
+                    <a href="/doctor" class="btn btn-secondary btn-large">Crop Doctor</a>
+                    <a href="/dashboard" class="btn btn-accent btn-large">My Dashboard</a>
+                </div>
+            </div>
+
+            <div class="role-card">
+                <div class="role-icon">🏢</div>
+                <h2>I'm a Buyer</h2>
+                <p>Browse quality-verified produce, place forward bids on future harvests, and connect directly with farmers for transparent transactions.</p>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <a href="/market" class="btn btn-primary btn-large">Browse Market</a>
+                    <a href="/scan" class="btn btn-secondary btn-large">Verify Quality</a>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 4rem; text-align: center;">
+            <h2 style="margin-bottom: 2rem;">Platform Features</h2>
+            <div class="grid grid-3">
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📸</div>
+                        <h3>AI Quality Scanner</h3>
+                        <p style="color: #757575;">Upload photos to get instant quality grades and price predictions using computer vision.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🛒</div>
+                        <h3>Forward Auctions</h3>
+                        <p style="color: #757575;">Buyers can bid on crops before harvest, giving farmers price certainty and advance capital.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🌱</div>
+                        <h3>Crop Doctor AI</h3>
+                        <p style="color: #757575;">Get instant diagnosis and treatment advice for plant diseases and nutrient deficiencies.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🚚</div>
+                        <h3>Live Logistics</h3>
+                        <p style="color: #757575;">Track your shipments in real-time from farm to buyer with GPS-enabled updates.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">💳</div>
+                        <h3>BNPL Financing</h3>
+                        <p style="color: #757575;">Access instant credit for seeds, fertilizers, and equipment with flexible repayment.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body" style="text-align: center;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🤝</div>
+                        <h3>Direct Connection</h3>
+                        <p style="color: #757575;">Cut out middlemen and connect farmers directly with buyers for better margins.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="background: linear-gradient(135deg, #2E7D32 0%, #795548 100%); color: white; padding: 3rem 1rem; margin-top: 4rem; text-align: center;">
+        <h2 style="color: white; margin-bottom: 1rem;">Ready to Get Started?</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.95;">Join thousands of farmers and buyers transforming agriculture through technology</p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="/scan" class="btn btn-accent btn-large">Try AI Scanner</a>
+            <a href="/market" class="btn btn-secondary btn-large" style="background: white; color: #2E7D32;">Browse Market</a>
+        </div>
+    </div>
+</body>
+</html>

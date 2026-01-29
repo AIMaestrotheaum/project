@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quality Scanner - FarmConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">🌾</span>
+                FarmConnect
+            </a>
+            <ul class="nav-links">
+                <li><a href="/scan">Scanner</a></li>
+                <li><a href="/market">Market</a></li>
+                <li><a href="/doctor">Crop Doctor</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="scanner-container">
+            <h1 style="text-align: center; margin-bottom: 2rem;">🔬 AI Quality Scanner</h1>
+            <p style="text-align: center; font-size: 1.1rem; color: #757575; margin-bottom: 2rem;">
+                Upload a photo of your produce to get instant quality grading and price predictions
+            </p>
+
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📸</div>
+                <h3>Click or Drop Photo Here</h3>
+                <p style="color: #757575; margin-top: 1rem;">Supports JPG, PNG (Max 10MB)</p>
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+                <button class="btn btn-primary btn-large" style="margin-top: 1.5rem;" onclick="document.getElementById('fileInput').click()">
+                    Choose Photo
+                </button>
+            </div>
+
+            <div id="loadingSpinner" style="display: none; text-align: center; margin-top: 2rem;">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem; font-size: 1.1rem; color: #757575;">Analyzing your produce...</p>
+                <p style="color: #9E9E9E;">Using advanced computer vision AI</p>
+            </div>
+
+            <div class="scanner-result" id="scannerResult">
+                <div class="result-header">
+                    <div class="quality-badge" id="qualityBadge">Grade A</div>
+                    <div class="confidence-score">
+                        <strong id="confidenceScore">94%</strong> Confidence
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h3 style="text-align: center; margin-bottom: 1.5rem;">Analysis Results</h3>
+                        
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <div class="result-label">Predicted Price</div>
+                                <div class="result-value" id="predictedPrice">₹1,200</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Per Kg Rate</div>
+                                <div class="result-value" id="pricePerKg">₹45</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Est. Weight</div>
+                                <div class="result-value" id="weightEstimate">26.7 kg</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Freshness</div>
+                                <div class="result-value" id="freshness">Excellent</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Defects</div>
+                                <div class="result-value" id="defects" style="color: #4CAF50;">None</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="result-label">Color Quality</div>
+                                <div class="result-value" id="colorQuality">Vibrant</div>
+                            </div>
+                        </div>
+
+                        <div class="recommendations">
+                            <h3>💡 Recommendations</h3>
+                            <ul id="recommendationsList">
+                                <li>Optimal for premium markets</li>
+                                <li>Best if sold within 3-4 days</li>
+                                <li>Consider cold storage for longer shelf life</li>
+                            </ul>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                            <button class="btn btn-primary" onclick="location.href='/market'">
+                                List on Marketplace
+                            </button>
+                            <button class="btn btn-secondary" onclick="resetScanner()">
+                                Scan Another
+                            </button>
+                            <button class="btn btn-accent" onclick="window.print()">
+                                Print Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">How It Works</h2>
+            <div class="grid grid-3">
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">1️⃣</div>
+                    <h4>Upload Photo</h4>
+                    <p style="color: #757575;">Take a clear photo of your produce in good lighting</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">2️⃣</div>
+                    <h4>AI Analysis</h4>
+                    <p style="color: #757575;">Our AI analyzes color, size, defects, and freshness</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">3️⃣</div>
+                    <h4>Get Results</h4>
+                    <p style="color: #757575;">Receive quality grade and market price predictions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const scannerResult = document.getElementById('scannerResult');
+
+        // Drag and drop functionality
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#1B5E20';
+            uploadZone.style.background = '#E8F5E9';
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.borderColor = '#2E7D32';
+            uploadZone.style.background = 'white';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#2E7D32';
+            uploadZone.style.background = 'white';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file');
+                return;
+            }
+
+            // Hide upload zone, show loading
+            uploadZone.style.display = 'none';
+            loadingSpinner.style.display = 'block';
+
+            // Simulate API call
+            setTimeout(() => {
+                analyzeImage();
+            }, 2500);
+        }
+
+        function analyzeImage() {
+            // Make API call to backend
+            fetch('/scan/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Update UI with results
+                document.getElementById('qualityBadge').textContent = data.quality;
+                document.getElementById('confidenceScore').textContent = data.confidence + '%';
+                document.getElementById('predictedPrice').textContent = data.predicted_price;
+                document.getElementById('pricePerKg').textContent = data.predicted_price_per_kg;
+                document.getElementById('weightEstimate').textContent = data.weight_estimate;
+                document.getElementById('freshness').textContent = data.freshness;
+                document.getElementById('defects').textContent = data.defects;
+                document.getElementById('colorQuality').textContent = data.color;
+
+                // Update recommendations
+                const recList = document.getElementById('recommendationsList');
+                recList.innerHTML = '';
+                data.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    recList.appendChild(li);
+                });
+
+                // Hide loading, show results
+                loadingSpinner.style.display = 'none';
+                scannerResult.classList.add('active');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Analysis failed. Please try again.');
+                resetScanner();
+            });
+        }
+
+        function resetScanner() {
+            uploadZone.style.display = 'block';
+            loadingSpinner.style.display = 'none';
+            scannerResult.classList.remove('active');
+            fileInput.value = '';
+        }
+    </script>
+</body>
+</html>

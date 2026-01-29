@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - FarmConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">🌾</span>
+                FarmConnect
+            </a>
+            <ul class="nav-links">
+                <li><a href="/scan">Scanner</a></li>
+                <li><a href="/market">Market</a></li>
+                <li><a href="/doctor">Crop Doctor</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-wide">
+        <div style="text-align: center; margin: 2rem 0 3rem 0;">
+            <h1>📊 Farmer Dashboard</h1>
+            <p style="font-size: 1.2rem; color: #757575; margin-top: 0.5rem;">
+                Welcome back, <strong>{{ data.farmer_name }}</strong>!
+            </p>
+        </div>
+
+        <div class="stats-grid mb-lg">
+            <div class="stat-card">
+                <div class="stat-value">₹48.2K</div>
+                <div class="stat-label">This Month's Sales</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #795548 0%, #5D4037 100%);">
+                <div class="stat-value">12</div>
+                <div class="stat-label">Active Listings</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #FF6F00 0%, #E65100 100%);">
+                <div class="stat-value">98%</div>
+                <div class="stat-label">Quality Rating</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #FFA000 0%, #FF8F00 100%);">
+                <div class="stat-value">245</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- BNPL Credit Card Section -->
+            <div class="dashboard-card">
+                <h3>💳 Buy Now Pay Later (BNPL)</h3>
+                
+                <div class="credit-card">
+                    <div class="card-chip"></div>
+                    
+                    <div class="credit-info">
+                        <div class="credit-label">Available Credit</div>
+                        <div class="credit-amount">₹{{ "{:,}".format(data.bnpl.credit_limit - data.bnpl.credit_used) }}</div>
+                        <div class="credit-limit">of ₹{{ "{:,}".format(data.bnpl.credit_limit) }} limit</div>
+                    </div>
+
+                    <div class="credit-bar">
+                        <div class="credit-bar-fill" style="width: {{ data.bnpl.percentage }}%;"></div>
+                    </div>
+
+                    <div class="next-payment">
+                        📅 {{ data.bnpl.next_payment }}
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="alert('Redirecting to credit application...')">
+                        Request More Credit
+                    </button>
+                    <button class="btn btn-secondary" onclick="alert('Payment portal opening...')">
+                        Make Payment
+                    </button>
+                </div>
+
+                <div style="margin-top: 2rem; padding: 1rem; background: #FFF3E0; border-radius: 12px; border-left: 4px solid #FF6F00;">
+                    <h4 style="color: #E65100; margin-bottom: 0.5rem;">💡 Credit Usage Tips</h4>
+                    <ul style="color: #5D4037; font-size: 0.95rem; padding-left: 1.5rem;">
+                        <li>Use credit for seeds, fertilizers, and equipment</li>
+                        <li>Repay on time to maintain your credit score</li>
+                        <li>Higher repayment history = Higher credit limits</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Logistics Tracking Section -->
+            <div class="dashboard-card">
+                <h3>🚚 Live Logistics Tracking</h3>
+                
+                <div class="timeline">
+                    {% for item in data.logistics %}
+                    <div class="timeline-item {{ item.status }}">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">{{ item.title }}</div>
+                            <div class="timeline-time">{{ item.time }}</div>
+                            <div class="timeline-description">{{ item.description }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-accent" onclick="alert('Opening live GPS tracker...')">
+                        📍 Track on Map
+                    </button>
+                    <button class="btn btn-secondary" onclick="alert('Contacting driver...')">
+                        📞 Call Driver
+                    </button>
+                </div>
+
+                <div style="margin-top: 2rem; padding: 1rem; background: #E8F5E9; border-radius: 12px; border-left: 4px solid #4CAF50;">
+                    <p style="margin: 0; color: #2E7D32; font-weight: 600;">
+                        ✅ GPS-enabled trucks provide real-time updates every 15 minutes
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sales Section -->
+        <div class="dashboard-card mt-lg">
+            <h3>💰 Recent Sales</h3>
+            
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in data.recent_sales %}
+                    <tr>
+                        <td><strong>{{ sale.product }}</strong></td>
+                        <td style="color: #2E7D32; font-weight: 600;">{{ sale.amount }}</td>
+                        <td>{{ sale.date }}</td>
+                        <td>
+                            <span style="background: #4CAF50; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">
+                                Completed
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <button class="btn btn-primary" onclick="alert('Opening full sales history...')">
+                    View All Sales
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Actions Section -->
+        <div class="dashboard-card mt-lg">
+            <h3>⚡ Quick Actions</h3>
+            
+            <div class="grid grid-3" style="margin-top: 1.5rem;">
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">📸</div>
+                    <h4>Scan Quality</h4>
+                    <p style="color: #757575; font-size: 0.95rem; margin-bottom: 1rem;">Grade your produce</p>
+                    <a href="/scan" class="btn btn-primary">Open Scanner</a>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">📦</div>
+                    <h4>New Listing</h4>
+                    <p style="color: #757575; font-size: 0.95rem; margin-bottom: 1rem;">List on marketplace</p>
+                    <a href="/market" class="btn btn-primary">Create Listing</a>
+                </div>
+                
+                <div style="text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🌱</div>
+                    <h4>Crop Doctor</h4>
+                    <p style="color: #757575; font-size: 0.95rem; margin-bottom: 1rem;">Get health advice</p>
+                    <a href="/doctor" class="btn btn-primary">Ask Doctor</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="dashboard-card mt-lg">
+            <h3>📈 Market Insights</h3>
+            
+            <div style="padding: 1.5rem; background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); border-radius: 12px; margin-top: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="font-size: 3rem;">📊</div>
+                    <div>
+                        <h4 style="margin: 0; color: #2E7D32;">Tomato Prices Up 15%</h4>
+                        <p style="margin: 0; color: #558B2F;">Great time to sell your tomato inventory!</p>
+                    </div>
+                </div>
+                <p style="color: #558B2F; font-size: 0.95rem; margin: 0;">
+                    Current market rate: ₹45-52 per kg | Your area: ₹48 per kg
+                </p>
+            </div>
+
+            <div style="padding: 1.5rem; background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); border-radius: 12px; margin-top: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="font-size: 3rem;">🌦️</div>
+                    <div>
+                        <h4 style="margin: 0; color: #E65100;">Weather Alert: Rain Expected</h4>
+                        <p style="margin: 0; color: #F57C00;">Moderate rainfall predicted for next 3 days</p>
+                    </div>
+                </div>
+                <p style="color: #F57C00; font-size: 0.95rem; margin: 0;">
+                    Recommendation: Cover harvested crops and delay fertilizer application
+                </p>
+            </div>
+
+            <div style="padding: 1.5rem; background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); border-radius: 12px; margin-top: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="font-size: 3rem;">💡</div>
+                    <div>
+                        <h4 style="margin: 0; color: #1565C0;">New Subsidy Available</h4>
+                        <p style="margin: 0; color: #1976D2;">Government scheme for organic farmers</p>
+                    </div>
+                </div>
+                <p style="color: #1976D2; font-size: 0.95rem; margin: 0;">
+                    Up to 50% subsidy on organic inputs | Application deadline: Feb 15, 2026
+                </p>
+                <button class="btn btn-accent" style="margin-top: 1rem;" onclick="alert('Opening subsidy details...')">
+                    Learn More
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animate credit bar on load
+        window.addEventListener('load', () => {
+            const creditBar = document.querySelector('.credit-bar-fill');
+            const targetWidth = creditBar.style.width;
+            creditBar.style.width = '0%';
+            
+            setTimeout(() => {
+                creditBar.style.width = targetWidth;
+            }, 500);
+        });
+
+        // Auto-refresh dashboard every 2 minutes
+        setTimeout(() => {
+            location.reload();
+        }, 120000);
+    </script>
+</body>
+</html>

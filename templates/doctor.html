@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Doctor AI - FarmConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">🌾</span>
+                FarmConnect
+            </a>
+            <ul class="nav-links">
+                <li><a href="/scan">Scanner</a></li>
+                <li><a href="/market">Market</a></li>
+                <li><a href="/doctor">Crop Doctor</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="text-align: center; margin: 2rem 0;">
+            <h1>🌱 Crop Doctor AI</h1>
+            <p style="font-size: 1.1rem; color: #757575; margin-top: 0.5rem;">
+                Get instant diagnosis and treatment advice for plant health issues
+            </p>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>💬 Chat with AI Expert</h2>
+                <p style="font-size: 0.95rem; opacity: 0.9; margin-top: 0.5rem;">
+                    Describe your crop problem and get instant expert advice
+                </p>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message message-ai">
+                    <div class="message-bubble">
+                        <p><strong>🌱 Crop Doctor AI:</strong></p>
+                        <p>Hello! I'm here to help diagnose and treat your crop health issues. Please describe any problems you're experiencing with your plants:</p>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                            <li>Leaf discoloration or yellowing</li>
+                            <li>Visible pests or insects</li>
+                            <li>Spots or lesions on leaves</li>
+                            <li>Wilting or stunted growth</li>
+                            <li>Any other unusual symptoms</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <form class="chat-input-form" id="chatForm" onsubmit="sendMessage(event)">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="messageInput" 
+                        placeholder="Describe your crop problem..."
+                        required
+                    >
+                    <button type="submit" class="chat-send-btn">Send</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            <h3 style="text-align: center; margin-bottom: 1.5rem;">Common Issues We Can Help With</h3>
+            <div class="grid grid-3">
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🟡</div>
+                    <h4>Nutrient Deficiency</h4>
+                    <p style="color: #757575; font-size: 0.95rem;">Yellow leaves, stunted growth</p>
+                    <button class="btn btn-secondary" style="margin-top: 1rem; font-size: 0.9rem;" onclick="quickQuery('My leaves are turning yellow')">
+                        Ask About This
+                    </button>
+                </div>
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🐛</div>
+                    <h4>Pest Infestation</h4>
+                    <p style="color: #757575; font-size: 0.95rem;">Visible insects, damaged leaves</p>
+                    <button class="btn btn-secondary" style="margin-top: 1rem; font-size: 0.9rem;" onclick="quickQuery('I see pests on my plants')">
+                        Ask About This
+                    </button>
+                </div>
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔴</div>
+                    <h4>Fungal Disease</h4>
+                    <p style="color: #757575; font-size: 0.95rem;">Spots, discoloration, wilting</p>
+                    <button class="btn btn-secondary" style="margin-top: 1rem; font-size: 0.9rem;" onclick="quickQuery('My plant has brown spots on leaves')">
+                        Ask About This
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+
+        function sendMessage(event) {
+            event.preventDefault();
+            const message = messageInput.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Clear input
+            messageInput.value = '';
+
+            // Show typing indicator
+            const typingDiv = addMessage('AI is thinking...', 'ai', true);
+
+            // Send to backend
+            fetch('/doctor/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question: message })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove typing indicator
+                typingDiv.remove();
+                
+                // Add AI response with diagnosis
+                addDiagnosisMessage(data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                typingDiv.remove();
+                addMessage('Sorry, I encountered an error. Please try again.', 'ai');
+            });
+        }
+
+        function addMessage(text, sender, isTyping = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${sender}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            if (isTyping) {
+                bubble.innerHTML = `<p style="opacity: 0.7;">${text}</p>`;
+            } else {
+                bubble.innerHTML = `<p>${text}</p>`;
+            }
+            
+            messageDiv.appendChild(bubble);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        function addDiagnosisMessage(data) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message message-ai';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            let html = `
+                <p><strong>🌱 Crop Doctor AI:</strong></p>
+                <p>${data.response}</p>
+            `;
+            
+            if (data.diagnosis !== 'General Query') {
+                html += `
+                    <div class="diagnosis-card">
+                        <div class="diagnosis-header">
+                            <span class="diagnosis-title">🔍 ${data.diagnosis}</span>
+                            <span class="severity-badge severity-${data.severity.toLowerCase()}">${data.severity}</span>
+                        </div>
+                        
+                        <p style="margin-top: 1rem; font-weight: 600;">Recommended Actions:</p>
+                        <ul class="solutions-list">
+                            ${data.solutions.map(solution => `<li>${solution}</li>`).join('')}
+                        </ul>
+                `;
+                
+                if (data.product) {
+                    html += `
+                        <div class="product-recommendation">
+                            <h4>💊 Recommended Product</h4>
+                            <p><strong>${data.product.name}</strong></p>
+                            <p>Price: ${data.product.price}</p>
+                            <button class="btn btn-accent" style="margin-top: 0.5rem;" onclick="alert('Product added to cart!')">
+                                Buy Now
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+            }
+            
+            bubble.innerHTML = html;
+            messageDiv.appendChild(bubble);
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function quickQuery(query) {
+            messageInput.value = query;
+            document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        }
+
+        // Auto-scroll on new messages
+        const observer = new MutationObserver(() => {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+        
+        observer.observe(chatMessages, { childList: true });
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Marketplace - FarmConnect</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">
+                <span class="logo-icon">🌾</span>
+                FarmConnect
+            </a>
+            <ul class="nav-links">
+                <li><a href="/scan">Scanner</a></li>
+                <li><a href="/market">Market</a></li>
+                <li><a href="/doctor">Crop Doctor</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container-wide">
+        <div style="text-align: center; margin: 2rem 0 3rem 0;">
+            <h1>🛒 Live Marketplace</h1>
+            <p style="font-size: 1.2rem; color: #757575; margin-top: 1rem;">
+                Browse and bid on quality-verified crops from trusted farmers
+            </p>
+        </div>
+
+        <div class="stats-grid mb-lg">
+            <div class="stat-card">
+                <div class="stat-value">{{ products|length }}</div>
+                <div class="stat-label">Active Listings</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #795548 0%, #5D4037 100%);">
+                <div class="stat-value">1,247</div>
+                <div class="stat-label">Total Farmers</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #FF6F00 0%, #E65100 100%);">
+                <div class="stat-value">₹12.5L</div>
+                <div class="stat-label">Today's Trading</div>
+            </div>
+        </div>
+
+        <div class="grid grid-3">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-image">
+                    {% if 'tomato' in product[1].lower() %}
+                        🍅
+                    {% elif 'wheat' in product[1].lower() %}
+                        🌾
+                    {% elif 'mango' in product[1].lower() %}
+                        🥭
+                    {% elif 'rice' in product[1].lower() %}
+                        🌾
+                    {% elif 'chili' in product[1].lower() %}
+                        🌶️
+                    {% elif 'corn' in product[1].lower() %}
+                        🌽
+                    {% else %}
+                        🌱
+                    {% endif %}
+                    <span class="product-badge">
+                        {{ product[7] }}h left
+                    </span>
+                </div>
+                
+                <div class="product-content">
+                    <h3 class="product-name">{{ product[1] }}</h3>
+                    <p class="product-farmer">👨‍🌾 {{ product[2] }}</p>
+                    
+                    <div class="product-info">
+                        <div class="info-item">
+                            <span class="info-label">Harvest Date</span>
+                            <span class="info-value" style="font-size: 0.9rem;">{{ product[3] }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Base Price</span>
+                            <span class="info-value">₹{{ "%.0f"|format(product[5]) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="bid-current">
+                        Current Bid: ₹<span class="bid-amount" id="bid-{{ product[0] }}">{{ "%.0f"|format(product[4]) }}</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ (product[7] / 120 * 100)|int }}%;"></div>
+                    </div>
+                    <p class="time-remaining">⏱️ {{ product[7] }} hours remaining</p>
+
+                    <button class="btn btn-primary btn-block" onclick="openBidModal({{ product[0] }}, '{{ product[1] }}', {{ product[4] }})">
+                        Place Bid
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 3rem; padding: 2rem; background: white; border-radius: 16px;">
+            <h2>Why Forward Auctions?</h2>
+            <p style="color: #757575; max-width: 800px; margin: 1rem auto 2rem auto;">
+                Forward auctions allow buyers to bid on crops before harvest. This gives farmers price certainty, 
+                advance capital, and reduces post-harvest losses. Buyers get guaranteed supply at competitive prices.
+            </p>
+            <div class="grid grid-3" style="margin-top: 2rem;">
+                <div>
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">💰</div>
+                    <h4>Price Certainty</h4>
+                    <p style="color: #757575; font-size: 0.95rem;">Lock in prices before market fluctuations</p>
+                </div>
+                <div>
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🤝</div>
+                    <h4>Direct Connection</h4>
+                    <p style="color: #757575; font-size: 0.95rem;">No middlemen, better margins for all</p>
+                </div>
+                <div>
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">✅</div>
+                    <h4>Quality Verified</h4>
+                    <p style="color: #757575; font-size: 0.95rem;">AI-scanned for grade and freshness</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bid Modal -->
+    <div class="modal" id="bidModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalProductName">Product Name</h2>
+                <button class="modal-close" onclick="closeBidModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 1.5rem;">
+                    Current Highest Bid: <strong style="color: #2E7D32; font-size: 1.3rem;">₹<span id="modalCurrentBid">0</span></strong>
+                </p>
+
+                <form id="bidForm" onsubmit="submitBid(event)">
+                    <input type="hidden" id="productId" name="product_id">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Your Name</label>
+                        <input type="text" class="form-input" name="buyer_name" placeholder="Enter your name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Your Bid Amount (₹)</label>
+                        <input type="number" class="form-input" name="bid_amount" id="bidAmount" placeholder="Enter your bid" min="0" step="10" required>
+                        <p style="font-size: 0.9rem; color: #757575; margin-top: 0.5rem;">
+                            💡 Bid must be higher than the current bid
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contact Number</label>
+                        <input type="tel" class="form-input" placeholder="+91 98765 43210" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large btn-block">
+                        Submit Bid
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentProductId = null;
+        let currentBid = 0;
+
+        function openBidModal(productId, productName, currentBidAmount) {
+            currentProductId = productId;
+            currentBid = currentBidAmount;
+            
+            document.getElementById('modalProductName').textContent = productName;
+            document.getElementById('modalCurrentBid').textContent = Math.floor(currentBidAmount);
+            document.getElementById('productId').value = productId;
+            document.getElementById('bidAmount').min = Math.floor(currentBidAmount) + 10;
+            document.getElementById('bidAmount').placeholder = `Minimum: ₹${Math.floor(currentBidAmount) + 10}`;
+            
+            document.getElementById('bidModal').classList.add('active');
+        }
+
+        function closeBidModal() {
+            document.getElementById('bidModal').classList.remove('active');
+            document.getElementById('bidForm').reset();
+        }
+
+        function submitBid(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const bidAmount = parseFloat(formData.get('bid_amount'));
+            
+            if (bidAmount <= currentBid) {
+                alert(`Your bid must be higher than ₹${Math.floor(currentBid)}`);
+                return;
+            }
+
+            fetch('/market/bid', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the bid display
+                    document.getElementById(`bid-${currentProductId}`).textContent = Math.floor(data.new_bid);
+                    alert('🎉 Bid placed successfully!');
+                    closeBidModal();
+                } else {
+                    alert('Someone placed a higher bid. Please try again with a higher amount.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to place bid. Please try again.');
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('bidModal').addEventListener('click', (e) => {
+            if (e.target.id === 'bidModal') {
+                closeBidModal();
+            }
+        });
+
+        // Auto-refresh bids every 30 seconds
+        setInterval(() => {
+            location.reload();
+        }, 30000);
+    </script>
+</body>
+</html>
